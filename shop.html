@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop - MarketHub</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .shop-container {
+      padding: 60px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .search-container {
+      text-align: center;
+      margin: 20px 0;
+    }
+    .search-container input {
+      padding: 12px 20px;
+      width: 80%;
+      max-width: 500px;
+      border: 1px solid #444;
+      border-radius: 30px;
+      background: #222;
+      color: #eee;
+      font-family: "Exo 2", sans-serif;
+      font-size: 1rem;
+    }
+    .products-grid {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin-top: 20px;
+    }
+    .product-item {
+      width: 280px;
+      background: #222;
+      border-radius: 14px;
+      padding: 25px;
+      color: #eee;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+      border: 1px solid #333;
+    }
+    .product-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .product-item h3 {
+      font-family: "Exo 2", sans-serif;
+      color: #00aaff;
+      margin: 15px 0 8px;
+    }
+    .product-item p {
+      color: #ccc;
+      margin: 5px 0;
+    }
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      margin: 10px 0;
+    }
+    .no-products {
+      text-align: center;
+      color: #aaa;
+      font-size: 1.1rem;
+      margin: 40px 0;
+    }
+    .product-count {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #ccc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header style="text-align: center; padding: 40px 20px;">
+    <h1 style="font-family: 'Exo 2', sans-serif; color: #00aaff;">Our Shop</h1>
+    <p>Discover products added by sellers</p>
+  </header>
+
+  <!-- ===== SEARCH & COUNT ===== -->
+  <div class="shop-container">
+    <div class="search-container">
+      <input type="text" id="search" placeholder="Search products..." />
+    </div>
+    <p class="product-count">Showing <span id="count">0</span> products</p>
+
+    <!-- ===== PRODUCTS GRID ===== -->
+    <div class="products-grid" id="products-grid">
+      <!-- المنتجات تظهر هنا تلقائيًا -->
+    </div>
+    <p class="no-products" id="no-products">No products added yet.</p>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer" style="margin-top: 60px;">
+    &copy; 2025 MarketHub. All rights reserved. | <a href="index.html">Back to Home</a>
+  </footer>
+
+  <!-- ===== BUY MODAL ===== -->
+  <div class="buy-modal-overlay">
+    <div class="buy-modal">
+      <h2>Coming Soon! 🚀</h2>
+      <button class="close-buy-modal">&times;</button>
+      <p>We're sorry! Online purchasing is not available yet. We're working hard to bring you a secure and smooth shopping experience. Stay tuned!</p>
+      <button class="close-btn">Got it</button>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPT ===== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const products = JSON.parse(localStorage.getItem("products")) || [];
+      const grid = document.getElementById("products-grid");
+      const noProducts = document.getElementById("no-products");
+      const countSpan = document.getElementById("count");
+      const searchInput = document.getElementById("search");
+
+      // عرض عدد المنتجات
+      countSpan.textContent = products.length;
+
+      // عرض المنتجات
+      function displayProducts(list) {
+        grid.innerHTML = "";
+        if (list.length === 0) {
+          noProducts.style.display = "block";
+        } else {
+          noProducts.style.display = "none";
+          list.forEach(product => {
+            const div = document.createElement("div");
+            div.className = "product-item";
+            div.innerHTML = `
+              <img src="${product.image}" alt="${product.name}">
+              <h3>${product.name}</h3>
+              <p>${product.desc}</p>
+              <p class="product-price">$${product.price}</p>
+              <small>Added on: ${product.date}</small>
+              <div style="display: flex; gap: 4%; width: 100%; margin-top: 10px;">
+                <button class="buy-btn" onclick="openBuyModal()">Buy Now</button>
+                <button class="delete-btn" onclick="deleteProduct(${product.id})">Delete</button>
+              </div>
+            `;
+            grid.appendChild(div);
+          });
+        }
+      }
+
+      // عرض كل المنتجات أول ما الصفحة تفتح
+      displayProducts(products);
+
+      // بحث في المنتجات
+      searchInput.addEventListener("input", () => {
+        const term = searchInput.value.toLowerCase();
+        const filtered = products.filter(p => 
+          p.name.toLowerCase().includes(term) || 
+          p.desc.toLowerCase().includes(term)
+        );
+        countSpan.textContent = filtered.length;
+        displayProducts(filtered);
+      });
+    });
+
+    // فتح نافذة "Buy Now"
+    function openBuyModal() {
+      document.querySelector(".buy-modal-overlay").classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    // حذف منتج
+    function deleteProduct(id) {
+      if (confirm("Delete this product?")) {
+        const products = JSON.parse(localStorage.getItem("products")) || [];
+        const filtered = products.filter(p => p.id !== id);
+        localStorage.setItem("products", JSON.stringify(filtered));
+        location.reload();
+      }
+    }
+
+    // إغلاق نافذة "Buy Now"
+    document.querySelector(".close-buy-modal").addEventListener("click", () => {
+      document.querySelector(".buy-modal-overlay").classList.remove("active");
+      document.body.style.overflow = "";
+    });
+
+    document.querySelector(".close-btn").addEventListener("click", () => {
+      document.querySelector(".buy-modal-overlay").classList.remove("active");
+      document.body.style.overflow = "";
+    });
+
+    document.querySelector(".buy-modal-overlay").addEventListener("click", (e) => {
+      if (e.target === document.querySelector(".buy-modal-overlay")) {
+        document.querySelector(".buy-modal-overlay").classList.remove("active");
+        document.body.style.overflow = "";
+      }
+    });
+  </script>
+
+</body>
+</html>

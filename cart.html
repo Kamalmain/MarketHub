@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart - MarketHub</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .cart-container {
+      padding: 60px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .cart-item {
+      display: flex;
+      gap: 20px;
+      background: #222;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #333;
+    }
+    .cart-item img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .cart-item-info {
+      flex: 1;
+      color: #eee;
+    }
+    .cart-item-info h3 {
+      margin: 0 0 10px;
+      color: #00aaff;
+    }
+    .cart-item-price {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .cart-total {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #00aaff;
+      margin: 20px 0;
+    }
+    .cart-actions {
+      text-align: center;
+      margin: 30px 0;
+    }
+    .cart-actions button {
+      padding: 12px 25px;
+      background: #00aaff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: "Exo 2", sans-serif;
+      font-weight: 600;
+      margin: 0 10px;
+    }
+    .cart-actions button:hover {
+      background: #0088cc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header style="text-align: center; padding: 40px 20px;">
+    <h1 style="font-family: 'Exo 2', sans-serif; color: #00aaff;">Your Shopping Cart</h1>
+    <p>Review your items before checkout</p>
+  </header>
+
+  <!-- ===== CART ITEMS ===== -->
+  <div class="cart-container">
+    <div id="cart-items">
+      <!-- المنتجات تظهر هنا -->
+    </div>
+    <p id="empty-cart" style="text-align: center; color: #aaa; font-size: 1.1rem;">Your cart is empty.</p>
+    
+    <div class="cart-total" id="cart-total"></div>
+
+    <div class="cart-actions">
+      <button onclick="window.location.href='shop.html'">Continue Shopping</button>
+      <button onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer" style="margin-top: 60px;">
+    &copy; 2025 MarketHub. All rights reserved.
+  </footer>
+
+  <!-- ===== SCRIPT ===== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const itemsContainer = document.getElementById("cart-items");
+      const emptyCart = document.getElementById("empty-cart");
+      const cartTotal = document.getElementById("cart-total");
+
+      if (cart.length === 0) {
+        emptyCart.style.display = "block";
+        cartTotal.style.display = "none";
+      } else {
+        emptyCart.style.display = "none";
+        
+        let total = 0;
+        cart.forEach(item => {
+          total += parseFloat(item.price);
+
+          const div = document.createElement("div");
+          div.className = "cart-item";
+          div.innerHTML = `
+            <img src="${item.image}" alt="${item.name}">
+            <div class="cart-item-info">
+              <h3>${item.name}</h3>
+              <p>${item.desc}</p>
+              <p class="cart-item-price">$${item.price}</p>
+            </div>
+          `;
+          itemsContainer.appendChild(div);
+        });
+
+        cartTotal.textContent = `Total: $${total.toFixed(2)}`;
+      }
+    });
+
+    // مسح السلة
+    function clearCart() {
+      if (confirm("Clear all items from cart?")) {
+        localStorage.removeItem("cart");
+        location.reload();
+      }
+    }
+  </script>
+
+</body>
+</html>
